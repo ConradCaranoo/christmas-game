@@ -77,7 +77,7 @@ $("play").addEventListener("click", async () => {
       body:JSON.stringify({name, game_code:code})
     });
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "Could not get a ticket. Please try again.");
+    if (!response.ok) throw new Error(data.error || response.status + " " + JSON.stringify(data));
     ticketResult = data;
     $("playerName").textContent = data.name;
     $("entry").classList.add("hidden");
