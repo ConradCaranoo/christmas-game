@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c5039">
+<title>Family Christmas Scratch & Win</title>
+<style>
+:root{--red:#b51f32;--green:#126b48;--gold:#f4c95d;--cream:#fff8e9}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:20px;display:grid;place-items:center;background:linear-gradient(145deg,#0b5139,#092f27);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#17352a}
+main{width:min(100%,520px);background:var(--cream);border-radius:24px;overflow:hidden;box-shadow:0 18px 60px #0006}
+header{background:var(--red);color:#fff;text-align:center;padding:26px 20px 22px;border-bottom:7px solid var(--gold)}
+h1{margin:0;font-size:clamp(2rem,7vw,3rem);line-height:1.05}.subtitle{margin:10px 0 0;color:#ffe9b0}
+.content{padding:22px}.prizes{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:14px 0 18px}
+.prize{background:#fff;border:1px solid #ead9b8;border-radius:12px;padding:10px 4px;text-align:center;font-weight:800;color:var(--red)}.prize small{display:block;color:#58665c;font-weight:500;font-size:.72rem}
+label{display:block;font-weight:700;margin:12px 0 6px}input{width:100%;padding:14px;border:1px solid #c9c3b5;border-radius:10px;font-size:1rem}
+button{border:0;border-radius:11px;padding:14px 18px;font-weight:800;font-size:1rem;cursor:pointer}.primary{background:var(--green);color:#fff;width:100%;margin-top:12px}.primary:disabled{opacity:.55;cursor:wait}
+.card{margin:18px 0 10px;background:linear-gradient(135deg,#f7d36c,#dba72e);border:3px dashed #fff;border-radius:18px;min-height:170px;display:grid;place-items:center;text-align:center;padding:20px;color:#573b0c;cursor:pointer;user-select:none}
+.card.revealed{background:#fff;border:3px solid var(--gold);cursor:default}.cover{font-size:1.4rem;font-weight:900}.hint{font-size:.85rem;margin-top:8px}
+.result{font-size:2.4rem;font-weight:900;color:var(--red)}.muted{color:#657168;font-size:.87rem;line-height:1.45}.center{text-align:center}.hidden{display:none!important}
+.notice{padding:11px 13px;border-radius:10px;background:#e9f3ed;color:#14583d;margin-top:12px;font-size:.9rem}.error{background:#fce9e9;color:#8b1e28}
+footer{text-align:center;padding:0 22px 22px;color:#647268;font-size:.78rem}
+</style>
+</head>
+<body>
+<main>
+<header><div style="font-size:2rem">🎄 🎁 ❄️</div><h1>Family Christmas<br>Scratch & Win!</h1><p class="subtitle">A little Christmas fun for our family</p></header>
+<section class="content">
+<h2 class="center" style="margin:0">Scratch to reveal your surprise!</h2>
+<div class="prizes">
+<div class="prize">$5<small>10 winners</small></div><div class="prize">$10<small>5 winners</small></div><div class="prize">$20<small>2 winners</small></div><div class="prize">$50<small>3 winners</small></div>
+</div>
+<p class="muted center">Free to play · Family & friends · Prizes in CAD</p>
+<div id="entry">
+<label for="name">Your name</label><input id="name" maxlength="60" autocomplete="name" placeholder="Enter your name">
+<label for="code">Family game code</label><input id="code" maxlength="80" type="password" placeholder="Ask the family organizer">
+<button class="primary" id="play">Get my scratch ticket</button>
+<p class="muted">One ticket per name. Please enter your name consistently.</p>
+</div>
+<div id="ticketArea" class="hidden">
+<p class="center">Good luck, <strong id="playerName"></strong>!</p>
+<div id="ticket" class="card" role="button" tabindex="0" aria-label="Reveal scratch ticket">
+<div><div class="cover" id="cover">🎅 SCRATCH HERE 🎅</div><div class="hint" id="hint">Tap or click to reveal your result</div></div>
+</div>
+<div id="resultArea" class="hidden">
+<p class="muted center">Your ticket result</p><div id="result" class="center"></div><div id="message" class="notice"></div>
+</div>
+</div>
+<div id="status" class="notice hidden" role="status"></div>
+</section>
+<footer>Family-only game · December 25, 2026 at 12:00 AM to December 26, 2026 at 12:00 AM Vancouver time.</footer>
+</main>
+<script>
+// SETUP: paste your Supabase project URL here.
+const SUPABASE_URL = "PASTE_YOUR_SUPABASE_PROJECT_URL_HERE";
+const $ = id => document.getElementById(id);
+let ticketResult = null;
+
+function showStatus(message, isError=false){
+  $("status").textContent = message;
+  $("status").classList.remove("hidden","error");
+  if (isError) $("status").classList.add("error");
+}
+
+$("play").addEventListener("click", async () => {
+  $("status").classList.add("hidden");
+  const name = $("name").value.trim();
+  const code = $("code").value.trim();
+  if (!name || !code) return showStatus("Please enter your name and the family game code.", true);
+  if (SUPABASE_URL.startsWith("PASTE_")) return showStatus("The game still needs to be connected to its online database. Follow the setup guide.", true);
+  $("play").disabled = true;
+  $("play").textContent = "Getting your ticket…";
+  try {
+    const response = await fetch(`${SUPABASE_URL}/functions/v1/draw-ticket`, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({name, game_code:code})
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Could not get a ticket. Please try again.");
+    ticketResult = data;
+    $("playerName").textContent = data.name;
+    $("entry").classList.add("hidden");
+    $("ticketArea").classList.remove("hidden");
+    if (data.already_played) {
+      revealTicket(true);
+      $("message").textContent = "This name has already received a ticket. The original result is shown again.";
+    }
+  } catch (err) {
+    showStatus(err.message || "Connection problem. Please try again.", true);
+  } finally {
+    $("play").disabled = false;
+    $("play").textContent = "Get my scratch ticket";
+  }
+});
+
+function revealTicket(already=false){
+  if (!ticketResult) return;
+  const won = ticketResult.prize_cad > 0;
+  $("ticket").classList.add("revealed");
+  $("cover").textContent = won ? "🎉 YOU WON! 🎉" : "MERRY CHRISTMAS!";
+  $("hint").textContent = "";
+  $("resultArea").classList.remove("hidden");
+  $("result").innerHTML = won
+    ? `<div class="result">CAD $${ticketResult.prize_cad}</div><strong>Congratulations!</strong>`
+    : `<div class="result" style="font-size:1.6rem">No prize this time</div><strong>Thanks for playing!</strong>`;
+  if (!already) $("message").textContent = "Your ticket is recorded. Please contact the family organizer if you win.";
+}
+$("ticket").addEventListener("click", () => revealTicket(false));
+$("ticket").addEventListener("keydown", e => {if(e.key==="Enter"||e.key===" "){e.preventDefault();revealTicket(false)}});
+</script>
+</body></html>
