@@ -73,7 +73,7 @@ $("play").addEventListener("click", async () => {
   try {
     const response = await fetch(`${SUPABASE_URL}/functions/v1/draw-ticket`, {
       method:"POST",
-      headers:{"Content-Type":"application/json"},
+      headers:{"Content-Type":"application/json","apikey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFoZnN2a3VnYWNwanlwbnRmZnl4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwODkxODMsImV4cCI6MjExMzY2NTE4M30.PRj-6ZJy2rX1tVMmBWvK6OjoEmJZDAIUsfYmUYaGc8I","Authorization":"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFoZnN2a3VnYWNwanlwbnRmZnl4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwODkxODMsImV4cCI6MjExMzY2NTE4M30.PRj-6ZJy2rX1tVMmBWvK6OjoEmJZDAIUsfYmUYaGc8I"},
       body:JSON.stringify({name, game_code:code})
     });
     const data = await response.json();
