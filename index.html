@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0c5039">
-<title>Pamaskong Handog Ni Coryn</title>
+<title>Family New Year's Eve Scratch & Win</title>
 <style>
 :root{--red:#b51f32;--green:#126b48;--gold:#f4c95d;--cream:#fff8e9}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:20px;display:grid;place-items:center;background:linear-gradient(145deg,#0b5139,#092f27);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#17352a}
@@ -24,11 +24,11 @@ footer{text-align:center;padding:0 22px 22px;color:#647268;font-size:.78rem}
 </head>
 <body>
 <main>
-<header><div style="font-size:2rem">🎄 🎁 ❄️</div><h1>Pamaskong Handog<br>Ni Coryn</h1><p class="subtitle">A little Christmas fun for our family</p></header>
+<header><div style="font-size:2rem">🎆 🥂 ✨</div><h1>New Year's Eve<br>Scratch & Win!</h1><p class="subtitle">One lucky winner to ring in 2027</p></header>
 <section class="content">
 <h2 class="center" style="margin:0">Scratch to reveal your surprise!</h2>
-<div class="prizes">
-<div class="prize">$5<small>10 winners</small></div><div class="prize">$10<small>5 winners</small></div><div class="prize">$20<small>2 winners</small></div><div class="prize">$50<small>3 winners</small></div>
+<div class="prizes" style="grid-template-columns:1fr">
+<div class="prize">$100<small>1 winner</small></div>
 </div>
 <p class="muted center">Free to play · Family & friends · Prizes in CAD</p>
 <div id="entry">
@@ -40,7 +40,7 @@ footer{text-align:center;padding:0 22px 22px;color:#647268;font-size:.78rem}
 <div id="ticketArea" class="hidden">
 <p class="center">Good luck, <strong id="playerName"></strong>!</p>
 <div id="ticket" class="card" role="button" tabindex="0" aria-label="Reveal scratch ticket">
-<div><div class="cover" id="cover">🎅 SCRATCH HERE 🎅</div><div class="hint" id="hint">Tap or click to reveal your result</div></div>
+<div><div class="cover" id="cover">🎆 SCRATCH HERE 🎆</div><div class="hint" id="hint">Tap or click to reveal your result</div></div>
 </div>
 <div id="resultArea" class="hidden">
 <p class="muted center">Your ticket result</p><div id="result" class="center"></div><div id="message" class="notice"></div>
@@ -48,7 +48,7 @@ footer{text-align:center;padding:0 22px 22px;color:#647268;font-size:.78rem}
 </div>
 <div id="status" class="notice hidden" role="status"></div>
 </section>
-<footer>Family-only game · December 25, 2026 at 12:00 AM to December 26, 2026 at 12:00 AM Vancouver time.</footer>
+<footer>Family-only game · December 31, 2026 at 12:00 AM to January 1, 2027 at 12:00 AM Vancouver time.</footer>
 </main>
 <script>
 // SETUP: paste your Supabase project URL here.
@@ -77,7 +77,7 @@ $("play").addEventListener("click", async () => {
       body:JSON.stringify({name, game_code:code})
     });
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error || response.status + " " + JSON.stringify(data));
+    if (!response.ok) throw new Error(data.error || "Could not get a ticket. Please try again.");
     ticketResult = data;
     $("playerName").textContent = data.name;
     $("entry").classList.add("hidden");
@@ -98,7 +98,7 @@ function revealTicket(already=false){
   if (!ticketResult) return;
   const won = ticketResult.prize_cad > 0;
   $("ticket").classList.add("revealed");
-  $("cover").textContent = won ? "🎉 YOU WON! 🎉" : "MERRY CHRISTMAS!";
+  $("cover").textContent = won ? "🎉 YOU WON! 🎉" : "HAPPY NEW YEAR!";
   $("hint").textContent = "";
   $("resultArea").classList.remove("hidden");
   $("result").innerHTML = won
